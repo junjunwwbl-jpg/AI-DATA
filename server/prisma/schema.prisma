@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Report {
+  id           String        @id @default(cuid())
+  title        String
+  framework    String        @default("ESRS")
+  period       String
+  status       String        @default("draft")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  metrics      Metric[]
+  fieldMappings FieldMapping[]
+}
+
+model Metric {
+  id          String      @id @default(cuid())
+  reportId    String
+  report      Report      @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  code        String
+  name        String
+  description String?
+  unit        String
+  category    String      @default("environment")
+  value       Float?
+  dataType    String      @default("FLOAT64")
+  status      String      @default("draft")
+  source      String?
+  isManualOverride Boolean @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([reportId, code])
+}
+
+model FieldMapping {
+  id              String   @id @default(cuid())
+  reportId        String
+  report          Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  sourceField     String
+  targetField     String
+  matchStatus     String   @default("pending")
+  confidence      Float    @default(0)
+  dataType        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+}
